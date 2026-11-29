@@ -205,5 +205,19 @@
       <default><![CDATA[false]]></default>
       <summary>Hide the top bar on the lock screen</summary>
     </key>
+
+    <!-- Settings window (not the lock screen) -->
+    <key name="theme" type="s">
+      <default>'sedge'</default>
+      <summary>Theme for Den's settings window</summary>
+    </key>
+    <key name="scheme" type="s">
+      <default>'system'</default>
+      <summary>Light, dark or system style for the Sedge theme</summary>
+    </key>
+    <key name="accent" type="s">
+      <default>''</default>
+      <summary>Accent color for the settings window; empty uses the theme's own</summary>
+    </key>
   </schema>
 </schemalist>

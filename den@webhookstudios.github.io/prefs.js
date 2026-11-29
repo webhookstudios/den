@@ -8,6 +8,8 @@ import Pango from 'gi://Pango';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 import {applyToWindow as applySedge} from './sedge/sedge.js';
+import {GSettingsStore} from './sedge/themes.js';
+import {themeGroup, themeWindow} from './sedge/theme-picker.js';
 
 import {applyValues, readTyped, sanitize, snapshot, wallpaperFile} from './model.js';
 import {BUILTIN_PRESETS} from './presets.js';
@@ -748,11 +750,20 @@ export default class DenPreferences extends ExtensionPreferences {
         const settings = this.getSettings();
         window.set_default_size(820, 940);
 
+        // The theme colors this window only. The lock screen and its preview
+        // follow Den's own presets.
+        const store = new GSettingsStore(settings);
+        themeWindow(window, store, 'den');
+        const presets = presetsPage(window, settings);
+        presets.add(themeGroup(store, {
+            description: 'Colors for this settings window. Your lock screen keeps its own look.',
+        }));
+
         // One view for the whole window, so the preview stays in place above
         // the pages while they scroll.
         const stack = new Adw.ViewStack({vexpand: true});
         const pages = [
-            ['presets', presetsPage(window, settings)],
+            ['presets', presets],
             ['wallpaper', wallpaperPage(window, settings)],
             ['clock', clockPage(settings)],
             ['password', promptPage(settings)],
@@ -774,6 +785,7 @@ export default class DenPreferences extends ExtensionPreferences {
         toastOverlay = new Adw.ToastOverlay({child: view});
         window.connect('close-request', () => {
             toastOverlay = null;
+            store.destroy();
             return false;
         });
         // The dialog insists on at least one page of its own, even though

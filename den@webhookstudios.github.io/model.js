@@ -3,10 +3,14 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+// The settings window's own theme. It never changes the lock screen.
+export const THEME_KEYS = ['theme', 'scheme', 'accent'];
+
 // Settings that are yours rather than part of a look; presets leave them alone.
 export const GENERAL_KEYS = [
     'enabled', 'current-preset', 'user-presets',
     'wallpaper-source', 'wallpaper-path', 'wallpaper-color', 'message-text', 'space-to-unlock',
+    ...THEME_KEYS,
 ];
 
 export function readTyped(settings, key) {

@@ -7,7 +7,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Layout from 'resource:///org/gnome/shell/ui/layout.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {anchor, clockText, readTyped, wallpaperFile} from './model.js';
+import {THEME_KEYS, anchor, clockText, readTyped, wallpaperFile} from './model.js';
 import {buildCss} from './css.js';
 
 const MARKER = 'lm-on';
@@ -408,7 +408,11 @@ export default class DenExtension extends Extension {
         this._cssSerial = 0;
         this._cssDir = GLib.build_filenamev([GLib.get_user_cache_dir(), 'den']);
 
-        this._settingsId = this._settings.connect('changed', () => this._queue());
+        // The settings window's theme is not part of the lock screen.
+        this._settingsId = this._settings.connect('changed', (_s, key) => {
+            if (!THEME_KEYS.includes(key))
+                this._queue();
+        });
         // The desktop wallpaper and clock format can change while locked too.
         this._group = Main.screenShield?._lockDialogGroup ?? null;
         if (this._group) {
