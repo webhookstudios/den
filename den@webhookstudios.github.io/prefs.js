@@ -8,7 +8,7 @@ import Pango from 'gi://Pango';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 import {applyToWindow as applySedge} from './sedge/sedge.js';
-import {GSettingsStore} from './sedge/themes.js';
+import {GSettingsStore, SharedStore} from './sedge/themes.js';
 import {themeGroup, themeWindow} from './sedge/theme-picker.js';
 
 import {applyValues, readTyped, sanitize, snapshot, wallpaperFile} from './model.js';
@@ -752,7 +752,7 @@ export default class DenPreferences extends ExtensionPreferences {
 
         // The theme colors this window only. The lock screen and its preview
         // follow Den's own presets.
-        const store = new GSettingsStore(settings);
+        const store = new SharedStore('io.github.webhookstudios.Den', 'Den', new GSettingsStore(settings));
         themeWindow(window, store, 'den');
         const presets = presetsPage(window, settings);
         presets.add(themeGroup(store, {
